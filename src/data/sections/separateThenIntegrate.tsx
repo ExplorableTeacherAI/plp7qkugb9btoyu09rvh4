@@ -119,10 +119,10 @@ function SlopeCheckDrawing() {
             </defs>
 
             <g fontSize="12" style={{ fontVariantNumeric: "tabular-nums" }}>
-                <text x={PAD_LEFT} y="26" fill={INK}>
+                <text x={PAD_LEFT} y="28" fill={INK} fontSize="17">
                     solution: y = √(x² + 9)
                 </text>
-                <text x={VIEW_W - PAD_RIGHT} y="26" fill={ACCENT} textAnchor="end">
+                <text x={VIEW_W - PAD_RIGHT} y="48" fill={ACCENT} textAnchor="end">
                     {`x ÷ y = ${pointX.toFixed(1)} ÷ ${pointY.toFixed(2)} = ${slope.toFixed(2)} = slope here`}
                 </text>
             </g>
