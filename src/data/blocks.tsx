@@ -84,6 +84,18 @@ initializeVariableColors(variableDefinitions);
  * check your .env file and set VITE_SHOW_EXAMPLES=false.
  */
 
+import { differentialEquationsIntroBlocks } from "./sections/differentialEquationsIntro";
+import { equationAboutChangeBlocks } from "./sections/equationAboutChange";
+import { separateThenIntegrateBlocks } from "./sections/separateThenIntegrate";
+import { theMissingCBlocks } from "./sections/theMissingC";
+import { backToTheNoodlesBlocks } from "./sections/backToTheNoodles";
+import { wrappingUpBlocks } from "./sections/wrappingUp";
+
 export const blocks: ReactElement[] = [
-    // Start adding your blocks here!
+    ...differentialEquationsIntroBlocks,
+    ...equationAboutChangeBlocks,
+    ...separateThenIntegrateBlocks,
+    ...theMissingCBlocks,
+    ...backToTheNoodlesBlocks,
+    ...wrappingUpBlocks,
 ];

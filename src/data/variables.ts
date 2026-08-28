@@ -81,84 +81,175 @@ export interface VariableDefinition {
  *    { defaultValue: { x: 5, y: 10 }, type: 'object', schema: '{ x: number, y: number }' }
  */
 export const variableDefinitions: Record<string, VariableDefinition> = {
-    // ========================================
-    // ADD YOUR VARIABLES HERE
-    // ========================================
-
-    // Uncomment and modify these examples for your lesson:
-
-    /*
     // ─────────────────────────────────────────
-    // NUMBER - Use with sliders
+    // Section 2 — An Equation About Change
     // ─────────────────────────────────────────
-    myValue: {
-        defaultValue: 5,
+    coolingSeedTime: {
+        defaultValue: 2,
         type: 'number',
-        label: 'My Value',
-        description: 'A number that controls something',
-        unit: 'm',           // optional unit display
+        label: 'Start time',
+        description: 'Minute at which the cup is poured (seed point of the solution curve)',
+        unit: 'min',
         min: 0,
-        max: 10,
+        max: 22,
         step: 0.5,
+        color: '#62D0AD',
     },
-
-    // ─────────────────────────────────────────
-    // TEXT - Free text input
-    // ─────────────────────────────────────────
-    lessonTitle: {
-        defaultValue: 'My Lesson',
-        type: 'text',
-        label: 'Lesson Title',
-        description: 'The title of your lesson',
-        placeholder: 'Enter a title...',
+    coolingSeedTemp: {
+        defaultValue: 88,
+        type: 'number',
+        label: 'Start temperature',
+        description: 'Temperature of the cup at the seed point',
+        unit: '°C',
+        min: 24,
+        max: 96,
+        step: 1,
+        color: '#62D0AD',
     },
-
-    // ─────────────────────────────────────────
-    // SELECT - Dropdown with options
-    // ─────────────────────────────────────────
-    difficulty: {
-        defaultValue: 'medium',
+    answerFieldRead: {
+        defaultValue: '',
         type: 'select',
-        label: 'Difficulty',
-        description: 'The difficulty level of the lesson',
-        options: ['easy', 'medium', 'hard', 'expert'],
+        label: 'Reading the cooling curve',
+        description: 'Temperature after 12 minutes for a cup starting at 60 °C',
+        placeholder: '???',
+        correctAnswer: '27 °C',
+        options: ['27 °C', '45 °C', '60 °C'],
+        color: '#8E90F5',
     },
 
     // ─────────────────────────────────────────
-    // BOOLEAN - Toggle switch
+    // Section 3 — Separate, Then Integrate
     // ─────────────────────────────────────────
-    showHints: {
-        defaultValue: true,
-        type: 'boolean',
-        label: 'Show Hints',
-        description: 'Toggle to show or hide hints',
+    slopeCheckX: {
+        defaultValue: 1.2,
+        type: 'number',
+        label: 'Position along the solution curve',
+        description: 'x-coordinate of the point sliding along y = sqrt(x^2 + 9)',
+        min: 0.2,
+        max: 4,
+        step: 0.1,
+        color: '#62D0AD',
+    },
+    separateStep: {
+        defaultValue: 0,
+        type: 'number',
+        label: 'Worked example step',
+        description: 'Index of the revealed step in the worked example',
+        min: 0,
+        max: 3,
+        step: 1,
+    },
+    stepSeparateRight: {
+        defaultValue: '',
+        type: 'text',
+        label: 'Separated right-hand side',
+        description: 'What sits next to dx once the equation is separated',
+        placeholder: '???',
+        correctAnswer: ['x', 'x dx'],
+        color: '#8E90F5',
+    },
+    stepConstantValue: {
+        defaultValue: '',
+        type: 'text',
+        label: 'Constant for the worked example',
+        description: 'Value of C once the point (0, 3) is used',
+        placeholder: '???',
+        correctAnswer: ['4.5', '9/2', '4,5'],
+        color: '#8E90F5',
+    },
+    answerSeparateC: {
+        defaultValue: '',
+        type: 'text',
+        label: 'Constant for a new starting point',
+        description: 'Value of C for the curve through (0, 4)',
+        placeholder: '???',
+        correctAnswer: ['8'],
+        color: '#8E90F5',
     },
 
     // ─────────────────────────────────────────
-    // ARRAY - List of numbers
+    // Section 4 — The Missing C
     // ─────────────────────────────────────────
-    dataPoints: {
-        defaultValue: [1, 4, 9, 16, 25],
-        type: 'array',
-        label: 'Data Points',
-        description: 'Y-values for plotting a graph',
+    familyStartY: {
+        defaultValue: 3,
+        type: 'number',
+        label: 'Starting height',
+        description: 'y-value where the solution curve meets the y-axis',
+        min: 1,
+        max: 6,
+        step: 1,
+        color: '#62D0AD',
+    },
+    familyHighlight: {
+        defaultValue: '',
+        type: 'linkedHighlight',
+        label: 'Family figure highlight',
+        description: 'Which element of the family figure is highlighted',
+        color: '#8E90F5',
+        bgColor: 'rgba(142, 144, 245, 0.2)',
+    },
+    answerMissingCCount: {
+        defaultValue: '',
+        type: 'select',
+        label: 'Curves without the constant',
+        description: 'How many curves you can reach if the constant is dropped',
+        placeholder: '???',
+        correctAnswer: 'exactly one',
+        options: ['exactly one', 'one for every starting point', 'none at all'],
+        color: '#8E90F5',
+    },
+    answerFamilyK: {
+        defaultValue: '',
+        type: 'text',
+        label: 'Curve through (0, 5)',
+        description: 'The number added to x squared for the curve through (0, 5)',
+        placeholder: '???',
+        correctAnswer: ['25'],
+        color: '#8E90F5',
     },
 
     // ─────────────────────────────────────────
-    // OBJECT - Complex structured data
+    // Section 5 — Back to the Noodles
     // ─────────────────────────────────────────
-    graphSettings: {
-        defaultValue: { 
-            xMin: -10, 
-            xMax: 10, 
-            showGrid: true 
-        },
-        type: 'object',
-        label: 'Graph Settings',
-        description: 'Configuration for the graph display',
-        schema: '{ xMin: number, xMax: number, showGrid: boolean }',
+    noodleStartTemp: {
+        defaultValue: 88,
+        type: 'number',
+        label: 'Serving temperature',
+        description: 'Temperature of the noodles the moment they are served',
+        unit: '°C',
+        min: 55,
+        max: 95,
+        step: 1,
+        color: '#62D0AD',
     },
-    */
+    noodleHighlight: {
+        defaultValue: '',
+        type: 'linkedHighlight',
+        label: 'Noodle figure highlight',
+        description: 'Which element of the linked noodle figures is highlighted',
+        color: '#8E90F5',
+        bgColor: 'rgba(142, 144, 245, 0.2)',
+    },
+    answerNoodleTemp10: {
+        defaultValue: '',
+        type: 'select',
+        label: 'Temperature after ten minutes',
+        description: 'Temperature of a 75 °C cup after ten minutes',
+        placeholder: '???',
+        correctAnswer: '32 °C',
+        options: ['32 °C', '45 °C', '57 °C'],
+        color: '#8E90F5',
+    },
+    answerNoodleA: {
+        defaultValue: '',
+        type: 'text',
+        label: 'Constant A for a 75 °C cup',
+        description: 'Value of A when the noodles are served at 75 °C',
+        placeholder: '???',
+        correctAnswer: ['55'],
+        color: '#8E90F5',
+    },
+
 };
 
 /**
