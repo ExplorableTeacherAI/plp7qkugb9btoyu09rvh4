@@ -299,6 +299,34 @@ function CoolingFieldFigure() {
     );
 }
 
+function SeedPlacementStatus() {
+    const seedTime = useVar<number>("coolingSeedTime", DEFAULT_SEED_TIME);
+    const seedTemp = useVar<number>("coolingSeedTemp", DEFAULT_SEED_TEMP);
+
+    const timeReady = seedTime <= 0.5;
+    const tempReady = Math.abs(seedTemp - 50) <= 2;
+
+    if (timeReady && tempReady) {
+        return (
+            <span className="font-medium text-green-600">
+                the dot is in place, so the teal curve is now this cup's story
+            </span>
+        );
+    }
+    if (!tempReady) {
+        return (
+            <span className="text-amber-600">
+                {`the dot sits at ${seedTemp.toFixed(0)} °C, so slide it up or down until it reads 50 °C`}
+            </span>
+        );
+    }
+    return (
+        <span className="text-amber-600">
+            the height is right, so now slide the dot left until it touches the 0 minute line
+        </span>
+    );
+}
+
 export const equationAboutChangeBlocks: ReactElement[] = [
     <StackLayout key="layout-change-heading" maxWidth="xl">
         <Block id="change-heading" padding="md">
@@ -389,6 +417,61 @@ export const equationAboutChangeBlocks: ReactElement[] = [
                         correctAnswer="27 °C"
                         options={["27 °C", "45 °C", "60 °C"]}
                         {...choicePropsFromDefinition(getVariableInfo('answerFieldRead'))}
+                    />
+                </InlineFeedback>.
+            </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-change-question-place" maxWidth="xl">
+        <Block id="change-question-place" padding="md">
+            <EditableParagraph id="para-change-question-place" blockId="change-question-place">
+                Now grow a curve of your own. Put the teal dot at the very start of the
+                clock, with the cup poured at{" "}
+                <InlineScrubbleNumber
+                    varName="coolingSeedTemp"
+                    {...numberPropsFromDefinition(getVariableInfo('coolingSeedTemp'))}
+                    formatValue={(v) => `${v.toFixed(0)} °C`}
+                />{" "}
+                — right now <SeedPlacementStatus />. Follow your curve down: it slips below
+                30 °C after roughly{" "}
+                <InlineFeedback
+                    varName="answerFieldDropBelow"
+                    correctValue="8 minutes"
+                    position="terminal"
+                    successMessage="— yes, and a hotter cup would need longer to reach the same line"
+                    failureMessage="— look again."
+                    hint="find where your curve passes the 30 °C gridline, then read the minutes below it"
+                    visualizationHint={{
+                        blockId: "change-field",
+                        hintKey: "cooling-field-place-hint",
+                        label: "Discover it yourself",
+                        resetVars: { coolingSeedTime: 2, coolingSeedTemp: 88 },
+                        steps: [
+                            {
+                                gesture: "drag",
+                                label: "Drag the teal dot down to 50 °C",
+                                position: { x: "17%", y: "23%" },
+                                completionVar: "coolingSeedTemp",
+                                completionValue: 50,
+                                completionTolerance: 2,
+                            },
+                            {
+                                gesture: "drag-horizontal",
+                                label: "Slide it left to 0 minutes, then follow the curve to the 30 °C line",
+                                position: { x: "14%", y: "50%" },
+                                completionVar: "coolingSeedTime",
+                                completionValue: 0,
+                                completionTolerance: 0.6,
+                            },
+                        ],
+                    }}
+                >
+                    <InlineClozeChoice
+                        varName="answerFieldDropBelow"
+                        correctAnswer="8 minutes"
+                        options={["3 minutes", "8 minutes", "20 minutes"]}
+                        {...choicePropsFromDefinition(getVariableInfo('answerFieldDropBelow'))}
                     />
                 </InlineFeedback>.
             </EditableParagraph>

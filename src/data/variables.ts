@@ -117,6 +117,17 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         color: '#8E90F5',
     },
 
+    answerFieldDropBelow: {
+        defaultValue: '',
+        type: 'select',
+        label: 'Time to fall below 30 °C',
+        description: 'How long a 50 °C cup takes to drop below 30 °C',
+        placeholder: '???',
+        correctAnswer: '8 minutes',
+        options: ['3 minutes', '8 minutes', '20 minutes'],
+        color: '#8E90F5',
+    },
+
     // ─────────────────────────────────────────
     // Section 3 — Separate, Then Integrate
     // ─────────────────────────────────────────

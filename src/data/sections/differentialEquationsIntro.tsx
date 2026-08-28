@@ -2,6 +2,7 @@ import { type ReactElement } from "react";
 import { StackLayout } from "@/components/layouts";
 import { Block } from "@/components/templates";
 import { EditableH1, EditableParagraph } from "@/components/atoms";
+import { FormulaBlock } from "@/components/molecules";
 
 export const differentialEquationsIntroBlocks: ReactElement[] = [
     <StackLayout key="layout-intro-title" maxWidth="xl">
@@ -20,6 +21,25 @@ export const differentialEquationsIntroBlocks: ReactElement[] = [
                 temperature, yet you already know something true about it: the hotter it
                 is, the faster it drops. Written in symbols, that sentence is a
                 differential equation.
+            </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-intro-equation" maxWidth="xl">
+        <Block id="intro-equation" padding="lg">
+            <FormulaBlock
+                latex="\clr{rate}{\frac{dT}{dt}} = -k\,\clr{gap}{(T - 20)}"
+                colorMap={{ rate: "#62D0AD", gap: "#8E90F5" }}
+            />
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-intro-equation-gloss" maxWidth="xl">
+        <Block id="intro-equation-gloss" padding="sm">
+            <EditableParagraph id="para-intro-equation-gloss" blockId="intro-equation-gloss">
+                On the left is how fast the temperature is changing. On the right is the gap
+                between the cup and the 20 °C room. The equation simply insists that the
+                two go together.
             </EditableParagraph>
         </Block>
     </StackLayout>,
