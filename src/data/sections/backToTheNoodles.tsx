@@ -6,6 +6,7 @@ import {
     EditableParagraph,
     InlineFormula,
     InlineScrubbleNumber,
+    InlineTrigger,
     InlineLinkedHighlight,
     InlineClozeInput,
     InlineClozeChoice,
@@ -21,6 +22,7 @@ import {
     clozePropsFromDefinition,
     choicePropsFromDefinition,
     linkedHighlightPropsFromDefinition,
+    scrubVarsFromDefinitions,
 } from "../variables";
 
 // ── Domain model ─────────────────────────────────────────────────────────────
@@ -55,7 +57,8 @@ const INK_STRUCTURE = "#64748B";
 const INK_QUIET = "#CBD5E1";
 const PAPER = "#F1F5F9";
 const ACCENT = "#62D0AD";
-const PARTNER = "#8E90F5";
+const PARTNER = "#8E90F5"; // room temperature, 20 °C
+const CONSTANT = "#F8A0CD"; // the constant A, the gap the cup started with
 
 const EASE = { transition: "opacity 150ms ease-out, stroke-width 150ms ease-out" };
 
@@ -475,10 +478,21 @@ function NoodleGraphFigure() {
 
 function NoodleSolutionFormula() {
     const start = useVar<number>("noodleStartTemp", DEFAULT_START);
+    const gap = (start - ROOM_TEMP).toFixed(0);
+    // The serving temperature is draggable here too, and hovering either 20
+    // lights the room temperature line in both figures.
     return (
         <FormulaBlock
-            latex={`T = 20 + ${(start - ROOM_TEMP).toFixed(0)}\\,e^{-0.15\\,t}`}
-            colorMap={{}}
+            latex={`\\clr{soln}{T} = \\highlight{roomTemp}{20} + \\underbrace{(\\scrub{noodleStartTemp} - \\highlight{roomTemp}{20})}_{\\clr{constant}{A\\,=\\,${gap}}}\\,e^{-0.15\\,t}`}
+            colorMap={{ soln: ACCENT, constant: CONSTANT }}
+            variables={scrubVarsFromDefinitions(["noodleStartTemp"])}
+            linkedHighlights={{
+                roomTemp: {
+                    varName: "noodleHighlight",
+                    color: PARTNER,
+                    bgColor: "rgba(142, 144, 245, 0.2)",
+                },
+            }}
         />
     );
 }
@@ -496,7 +510,10 @@ export const backToTheNoodlesBlocks: ReactElement[] = [
         <Block id="noodles-setup" padding="sm">
             <EditableParagraph id="para-noodles-setup" blockId="noodles-setup">
                 Separating the cooling equation and integrating both sides gives{" "}
-                <InlineFormula latex="T = 20 + A\,e^{-0.15t}" colorMap={{}} />, one
+                <InlineFormula
+                    latex="\clr{soln}{T} = \clr{room}{20} + \clr{constant}{A}\,e^{-0.15t}"
+                    colorMap={{ soln: "#62D0AD", room: "#8E90F5", constant: "#F8A0CD" }}
+                />, one
                 formula with a single gap in it. Drag the teal level
                 in the thermometer to serve the noodles at{" "}
                 <InlineScrubbleNumber
@@ -532,7 +549,7 @@ export const backToTheNoodlesBlocks: ReactElement[] = [
                     id="link-noodles-start"
                     varName="noodleHighlight"
                     highlightId="start"
-                    {...linkedHighlightPropsFromDefinition(getVariableInfo('noodleHighlight'))}
+                    {...linkedHighlightPropsFromDefinition(getVariableInfo('noodleStartTemp'))}
                 >
                     serving temperature
                 </InlineLinkedHighlight>{" "}
@@ -554,7 +571,10 @@ export const backToTheNoodlesBlocks: ReactElement[] = [
         <Block id="noodles-question-constant" padding="md">
             <EditableParagraph id="para-noodles-question-constant" blockId="noodles-question-constant">
                 The canteen serves a cooler cup, at 75 °C. Putting t = 0 into{" "}
-                <InlineFormula latex="T = 20 + A\,e^{-0.15t}" colorMap={{}} /> gives
+                <InlineFormula
+                    latex="\clr{soln}{T} = \clr{room}{20} + \clr{constant}{A}\,e^{-0.15t}"
+                    colorMap={{ soln: "#62D0AD", room: "#8E90F5", constant: "#F8A0CD" }}
+                /> gives
                 A ={" "}
                 <InlineFeedback
                     varName="answerNoodleA"
@@ -579,7 +599,11 @@ export const backToTheNoodlesBlocks: ReactElement[] = [
     <StackLayout key="layout-noodles-question-value" maxWidth="xl">
         <Block id="noodles-question-value" padding="md">
             <EditableParagraph id="para-noodles-question-value" blockId="noodles-question-value">
-                That same 75 °C cup is forgotten for ten minutes. By then it is nearest{" "}
+                That same{" "}
+                <InlineTrigger id="trigger-noodles-serve-seventy-five" varName="noodleStartTemp" value={75}>
+                    75 °C cup
+                </InlineTrigger>{" "}
+                is forgotten for ten minutes. By then it is nearest{" "}
                 <InlineFeedback
                     varName="answerNoodleTemp10"
                     correctValue="32 °C"

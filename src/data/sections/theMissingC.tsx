@@ -6,6 +6,8 @@ import {
     EditableParagraph,
     InlineFormula,
     InlineScrubbleNumber,
+    InlineSpotColor,
+    InlineTrigger,
     InlineLinkedHighlight,
     InlineClozeInput,
     InlineClozeChoice,
@@ -21,6 +23,7 @@ import {
     clozePropsFromDefinition,
     choicePropsFromDefinition,
     linkedHighlightPropsFromDefinition,
+    spotColorPropsFromDefinition,
 } from "../variables";
 
 // ── Domain model: y^2 = x^2 + 2C, so every start (0, y0) gives k = y0^2 ──────
@@ -46,7 +49,9 @@ const Y_MAX = 7;
 const INK = "#334155";
 const INK_STRUCTURE = "#64748B";
 const INK_QUIET = "#CBD5E1";
-const ACCENT = "#62D0AD";
+const ACCENT = "#62D0AD"; // the solution curve that fits the chosen start
+const CONSTANT = "#F8A0CD"; // the constant of integration and the family it generates
+const NO_CONSTANT = "#8E90F5"; // the answer left over when the constant is dropped
 
 const xOf = (x: number) => PAD_LEFT + (x / X_MAX) * PLOT_W;
 const yOf = (y: number) => PAD_TOP + ((Y_MAX - y) / Y_MAX) * PLOT_H;
@@ -115,10 +120,13 @@ function MissingConstantDrawing() {
 
             <g fontSize="12" style={{ fontVariantNumeric: "tabular-nums" }}>
                 <text x={PAD_LEFT} y="26" fill={INK} opacity={dimUnless("none")} style={ease}>
-                    y² = x² + 2C
+                    <tspan fill={ACCENT}>y²</tspan> = x² + <tspan fill={CONSTANT}>2C</tspan>
                 </text>
                 <text x={VIEW_W - PAD_RIGHT} y="26" fill={ACCENT} textAnchor="end">
-                    {`start (0, ${startY.toFixed(0)}) → C = ${constant.toFixed(1)} → y² = x² + ${(startY * startY).toFixed(0)}`}
+                    {`start (0, ${startY.toFixed(0)}) → `}
+                    <tspan fill={CONSTANT}>{`C = ${constant.toFixed(1)}`}</tspan>
+                    {` → y² = x² + `}
+                    <tspan fill={CONSTANT}>{(startY * startY).toFixed(0)}</tspan>
                 </text>
             </g>
 
@@ -167,9 +175,9 @@ function MissingConstantDrawing() {
                             key={`halo-${start}`}
                             points={familyPath(start)}
                             fill="none"
-                            stroke={INK_STRUCTURE}
+                            stroke={CONSTANT}
                             strokeWidth="8"
-                            opacity="0.22"
+                            opacity="0.28"
                             strokeLinecap="round"
                         />
                     ))}
@@ -178,7 +186,7 @@ function MissingConstantDrawing() {
                         key={`family-${start}`}
                         points={familyPath(start)}
                         fill="none"
-                        stroke={INK_QUIET}
+                        stroke={CONSTANT}
                         strokeWidth={familyActive ? 3 : 2}
                         strokeLinecap="round"
                         style={ease}
@@ -199,7 +207,7 @@ function MissingConstantDrawing() {
                         y1={yOf(0)}
                         x2={xOf(6)}
                         y2={yOf(6)}
-                        stroke="#8E90F5"
+                        stroke={NO_CONSTANT}
                         strokeWidth="9"
                         opacity="0.28"
                         strokeLinecap="round"
@@ -210,13 +218,13 @@ function MissingConstantDrawing() {
                     y1={yOf(0)}
                     x2={xOf(6)}
                     y2={yOf(6)}
-                    stroke="#8E90F5"
+                    stroke={NO_CONSTANT}
                     strokeWidth={noConstantActive ? 3.5 : 2}
                     strokeDasharray="7 6"
                     strokeLinecap="round"
                     style={ease}
                 />
-                <text x={xOf(5.6)} y={yOf(5.6) - 10} fill="#8E90F5" fontSize="12" textAnchor="end">
+                <text x={xOf(5.6)} y={yOf(5.6) - 10} fill={NO_CONSTANT} fontSize="12" textAnchor="end">
                     no constant: y = x
                 </text>
             </g>
@@ -300,9 +308,16 @@ export const theMissingCBlocks: ReactElement[] = [
         <Block id="missing-setup" padding="sm">
             <EditableParagraph id="para-missing-setup" blockId="missing-setup">
                 Two students solve{" "}
-                <InlineFormula latex="\frac{dy}{dx} = \frac{x}{y}" colorMap={{}} />; one
+                <InlineFormula
+                    latex="\clr{rate}{\frac{dy}{dx}} = \frac{x}{\clr{soln}{y}}"
+                    colorMap={{ rate: "#F7B23B", soln: "#62D0AD" }}
+                />; one
                 keeps the constant, the other drops it. Before touching anything, decide
-                whether the forgetful one's curve could ever pass through (0, 5). Then drag
+                whether the forgetful one's curve could ever pass through{" "}
+                <InlineTrigger id="trigger-missing-start-five" varName="familyStartY" value={5}>
+                    (0, 5)
+                </InlineTrigger>
+                . Then drag
                 the teal start point up the axis and see for yourself.
             </EditableParagraph>
         </Block>
@@ -337,12 +352,19 @@ export const theMissingCBlocks: ReactElement[] = [
                     id="link-missing-family"
                     varName="familyHighlight"
                     highlightId="family"
-                    {...linkedHighlightPropsFromDefinition(getVariableInfo('familyHighlight'))}
+                    {...linkedHighlightPropsFromDefinition(getVariableInfo('integrationConstant'))}
                 >
                     whole family
                 </InlineLinkedHighlight>{" "}
-                slides underneath it. C is what lets one equation fit every possible
-                beginning.
+                slides underneath it.{" "}
+                <InlineSpotColor
+                    id="spot-missing-constant"
+                    varName="integrationConstant"
+                    {...spotColorPropsFromDefinition(getVariableInfo('integrationConstant'))}
+                >
+                    C
+                </InlineSpotColor>{" "}
+                is what lets one equation fit every possible beginning.
             </EditableParagraph>
         </Block>
     </StackLayout>,
@@ -399,7 +421,11 @@ export const theMissingCBlocks: ReactElement[] = [
         <Block id="missing-question-value" padding="md">
             <EditableParagraph id="para-missing-question-value" blockId="missing-question-value">
                 Keep the constant instead, and the curve that really does pass through
-                (0, 5) is y² = x² +{" "}
+                (0, 5) is{" "}
+                <InlineFormula
+                    latex="\clr{soln}{y^2} = x^2 +"
+                    colorMap={{ soln: "#62D0AD" }}
+                />{" "}
                 <InlineFeedback
                     varName="answerFamilyK"
                     correctValue="25"

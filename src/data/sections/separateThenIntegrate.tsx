@@ -6,6 +6,8 @@ import {
     EditableParagraph,
     InlineFormula,
     InlineScrubbleNumber,
+    InlineSpotColor,
+    InlineTooltip,
     InlineClozeInput,
     InlineFeedback,
     InteractionHintSequence,
@@ -17,6 +19,7 @@ import {
     getVariableInfo,
     numberPropsFromDefinition,
     clozePropsFromDefinition,
+    spotColorPropsFromDefinition,
 } from "../variables";
 
 // ── Domain model: dy/dx = x / y, particular solution through (0, 3) ──────────
@@ -43,7 +46,9 @@ const Y_MAX = 7;
 const INK = "#334155";
 const INK_STRUCTURE = "#64748B";
 const INK_QUIET = "#CBD5E1";
-const ACCENT = "#62D0AD";
+const ACCENT = "#62D0AD"; // the solution curve y and the draggable point on it
+const RATE = "#F7B23B"; // the slope dy/dx: tangent, rise and the x ÷ y reading
+const CONSTANT = "#F8A0CD"; // the constant of integration
 
 const xOf = (x: number) => PAD_LEFT + (x / X_MAX) * PLOT_W;
 const yOf = (y: number) => PAD_TOP + ((Y_MAX - y) / Y_MAX) * PLOT_H;
@@ -120,9 +125,9 @@ function SlopeCheckDrawing() {
 
             <g fontSize="12" style={{ fontVariantNumeric: "tabular-nums" }}>
                 <text x={PAD_LEFT} y="28" fill={INK} fontSize="17">
-                    solution: y = √(x² + 9)
+                    solution: <tspan fill={ACCENT}>y</tspan> = √(x² + <tspan fill={CONSTANT}>9</tspan>)
                 </text>
-                <text x={VIEW_W - PAD_RIGHT} y="48" fill={ACCENT} textAnchor="end">
+                <text x={VIEW_W - PAD_RIGHT} y="48" fill={RATE} textAnchor="end">
                     {`x ÷ y = ${pointX.toFixed(1)} ÷ ${pointY.toFixed(2)} = ${slope.toFixed(2)} = slope here`}
                 </text>
             </g>
@@ -169,8 +174,8 @@ function SlopeCheckDrawing() {
             <polyline
                 points={curvePath()}
                 fill="none"
-                stroke={INK_STRUCTURE}
-                strokeWidth="2"
+                stroke={ACCENT}
+                strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
@@ -196,7 +201,7 @@ function SlopeCheckDrawing() {
                 y1={py}
                 x2={xOf(pointX + 1)}
                 y2={yOf(pointY + slope)}
-                stroke={INK_QUIET}
+                stroke={RATE}
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
             />
@@ -212,7 +217,7 @@ function SlopeCheckDrawing() {
             <text
                 x={xOf(pointX + 1) - 8}
                 y={(py + yOf(pointY + slope)) / 2 + 4}
-                fill={INK_STRUCTURE}
+                fill={RATE}
                 fontSize="12"
                 textAnchor="end"
                 style={{ fontVariantNumeric: "tabular-nums" }}
@@ -226,7 +231,7 @@ function SlopeCheckDrawing() {
                 y1={tangentStart.y}
                 x2={tangentEnd.x}
                 y2={tangentEnd.y}
-                stroke={ACCENT}
+                stroke={RATE}
                 strokeWidth="3.5"
                 strokeLinecap="round"
             />
@@ -296,7 +301,10 @@ export const separateThenIntegrateBlocks: ReactElement[] = [
             <EditableParagraph id="para-separate-setup" blockId="separate-setup">
                 Following arrows one at a time is slow work. There is a shortcut whenever
                 every y can be pushed to one side and every x to the other, and{" "}
-                <InlineFormula latex="\frac{dy}{dx} = \frac{x}{y}" colorMap={{}} /> can.
+                <InlineFormula
+                    latex="\clr{rate}{\frac{dy}{dx}} = \frac{x}{\clr{soln}{y}}"
+                    colorMap={{ rate: "#F7B23B", soln: "#62D0AD" }}
+                /> can.
                 Three moves are all it takes.
             </EditableParagraph>
         </Block>
@@ -321,8 +329,16 @@ export const separateThenIntegrateBlocks: ReactElement[] = [
         <Step>
             <Block id="separate-step-integrate" padding="sm">
                 <EditableParagraph id="para-separate-step-integrate" blockId="separate-step-integrate">
-                    Now integrate each side on its own. One constant on the right covers
-                    both sides.
+                    Now integrate each side on its own.{" "}
+                    <InlineTooltip
+                        id="tooltip-separate-one-constant"
+                        tooltip="Each integral produces its own constant, but the two can be collected into a single C written on one side."
+                        color="#2563EB"
+                        bgColor="rgba(37, 99, 235, 0.12)"
+                    >
+                        One constant
+                    </InlineTooltip>{" "}
+                    on the right covers both sides.
                 </EditableParagraph>
             </Block>
         </Step>
@@ -330,8 +346,8 @@ export const separateThenIntegrateBlocks: ReactElement[] = [
         <Step completionVarName="stepConstantValue" autoAdvance>
             <Block id="separate-step-formula" padding="lg">
                 <FormulaBlock
-                    latex="\int y\,dy = \int x\,dx \quad \Rightarrow \quad \frac{y^2}{2} = \frac{x^2}{2} + C"
-                    colorMap={{}}
+                    latex="\int \clr{soln}{y\,dy} = \int x\,dx \quad \Rightarrow \quad \frac{\clr{soln}{y^2}}{2} = \frac{x^2}{2} + \clr{constant}{C}"
+                    colorMap={{ soln: "#62D0AD", constant: "#F8A0CD" }}
                 />
             </Block>
             <Block id="separate-step-constant" padding="sm">
@@ -349,7 +365,10 @@ export const separateThenIntegrateBlocks: ReactElement[] = [
 
         <Step>
             <Block id="separate-step-answer" padding="lg">
-                <FormulaBlock latex="y^2 = x^2 + 9 \quad \Rightarrow \quad y = \sqrt{x^2 + 9}" colorMap={{}} />
+                <FormulaBlock
+                    latex="\clr{soln}{y^2} = x^2 + \clr{constant}{9} \quad \Rightarrow \quad \clr{soln}{y} = \sqrt{x^2 + \clr{constant}{9}}"
+                    colorMap={{ soln: "#62D0AD", constant: "#F8A0CD" }}
+                />
             </Block>
         </Step>
     </StepLayout>,
@@ -369,8 +388,15 @@ export const separateThenIntegrateBlocks: ReactElement[] = [
                     {...numberPropsFromDefinition(getVariableInfo('slopeCheckX'))}
                     formatValue={(v) => `x = ${v.toFixed(1)}`}
                 />{" "}
-                and compare the dashed step with the reading above: the steepness of the
-                curve is exactly x divided by y, wherever you stand on it.
+                and compare the dashed step with the reading above: the{" "}
+                <InlineSpotColor
+                    id="spot-separate-steepness"
+                    varName="rateOfChange"
+                    {...spotColorPropsFromDefinition(getVariableInfo('rateOfChange'))}
+                >
+                    steepness
+                </InlineSpotColor>{" "}
+                of the curve is exactly x divided by y, wherever you stand on it.
             </EditableParagraph>
         </Block>
     </StackLayout>,

@@ -82,6 +82,36 @@ export interface VariableDefinition {
  */
 export const variableDefinitions: Record<string, VariableDefinition> = {
     // ─────────────────────────────────────────
+    // Lesson-wide colour roles (prose, formulas and figures share these)
+    //   solution curve / T / y and its draggable start → teal  #62D0AD
+    //   rate of change / slope / direction strokes      → amber #F7B23B
+    //   room temperature (20 °C)                         → indigo #8E90F5
+    //   constant of integration (C, A)                   → rose  #F8A0CD
+    // ─────────────────────────────────────────
+    rateOfChange: {
+        defaultValue: 'rate of change',
+        type: 'spotColor',
+        label: 'Rate of change',
+        description: 'Colour for rates and slopes: dT/dt, dy/dx, the direction strokes and the tangent',
+        color: '#F7B23B',
+    },
+    roomTemperature: {
+        defaultValue: 'room temperature',
+        type: 'spotColor',
+        label: 'Room temperature',
+        description: 'Colour for the 20 °C room temperature line and the 20 in the cooling formulas',
+        color: '#8E90F5',
+    },
+    integrationConstant: {
+        defaultValue: 'constant',
+        type: 'spotColor',
+        label: 'Constant of integration',
+        description: 'Colour for the constant of integration (C, A) and the family of curves it generates',
+        color: '#F8A0CD',
+        bgColor: 'rgba(248, 160, 205, 0.25)',
+    },
+
+    // ─────────────────────────────────────────
     // Section 2 — An Equation About Change
     // ─────────────────────────────────────────
     coolingSeedTime: {

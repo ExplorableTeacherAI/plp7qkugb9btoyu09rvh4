@@ -6,6 +6,8 @@ import {
     EditableParagraph,
     InlineFormula,
     InlineScrubbleNumber,
+    InlineSpotColor,
+    InlineTrigger,
     InlineClozeChoice,
     InlineFeedback,
     InteractionHintSequence,
@@ -17,6 +19,7 @@ import {
     getVariableInfo,
     numberPropsFromDefinition,
     choicePropsFromDefinition,
+    spotColorPropsFromDefinition,
 } from "../variables";
 
 // ── Domain model: Newton cooling, dT/dt = -k (T - room) ──────────────────────
@@ -47,7 +50,9 @@ const PLOT_BOTTOM = PAD_TOP + PLOT_H;
 const INK = "#334155";
 const INK_STRUCTURE = "#64748B";
 const INK_QUIET = "#CBD5E1";
-const ACCENT = "#62D0AD";
+const ACCENT = "#62D0AD"; // the solution curve and its draggable start
+const RATE = "#F7B23B"; // the rate dT/dt: every stroke of the direction field
+const ROOM = "#8E90F5"; // room temperature, 20 °C
 
 const xOf = (time: number) => PAD_LEFT + (time / TIME_MAX) * PLOT_W;
 const yOf = (temp: number) => PAD_TOP + ((T_MAX - temp) / (T_MAX - T_MIN)) * PLOT_H;
@@ -118,7 +123,8 @@ function CoolingFieldDrawing() {
             {/* Readouts */}
             <g fontSize="12" style={{ fontVariantNumeric: "tabular-nums" }}>
                 <text x={PAD_LEFT} y="26" fill={INK}>
-                    every arrow obeys dT/dt = −0.15 (T − 20)
+                    every arrow obeys <tspan fill={RATE}>dT/dt</tspan> = −0.15 (
+                    <tspan fill={ACCENT}>T</tspan> − <tspan fill={ROOM}>20</tspan>)
                 </text>
                 <text x={VIEW_W - PAD_RIGHT} y="26" fill={ACCENT} textAnchor="end">
                     {`start: ${seedTemp.toFixed(0)} °C at ${seedTime.toFixed(1)} min`}
@@ -189,11 +195,11 @@ function CoolingFieldDrawing() {
                 y1={PLOT_BOTTOM}
                 x2={PAD_LEFT + PLOT_W}
                 y2={PLOT_BOTTOM}
-                stroke={INK_STRUCTURE}
+                stroke={ROOM}
                 strokeWidth="2"
                 strokeLinecap="round"
             />
-            <text x={PAD_LEFT + 10} y={PLOT_BOTTOM - 8} fill={INK_STRUCTURE} fontSize="12">
+            <text x={PAD_LEFT + 10} y={PLOT_BOTTOM - 8} fill={ROOM} fontSize="12">
                 room 20 °C
             </text>
 
@@ -215,10 +221,10 @@ function CoolingFieldDrawing() {
                             y1={cy - dy}
                             x2={cx + dx}
                             y2={cy + dy}
-                            stroke={INK_STRUCTURE}
+                            stroke={RATE}
                             strokeWidth="1.5"
                             strokeLinecap="round"
-                            opacity="0.75"
+                            opacity="0.9"
                         />
                     );
                 }),
@@ -342,8 +348,8 @@ export const equationAboutChangeBlocks: ReactElement[] = [
                 Nobody measured this cup minute by minute. We only wrote down the rule it
                 obeys,{" "}
                 <InlineFormula
-                    latex="\frac{dT}{dt} = -0.15\,(T - 20)"
-                    colorMap={{}}
+                    latex="\clr{rate}{\frac{dT}{dt}} = -0.15\,(\clr{soln}{T} - \clr{room}{20})"
+                    colorMap={{ rate: "#F7B23B", soln: "#62D0AD", room: "#8E90F5" }}
                 />
                 , which says the cooling is quickest when the gap to the room is widest.
                 Pour your cup at{" "}
@@ -367,7 +373,15 @@ export const equationAboutChangeBlocks: ReactElement[] = [
     <StackLayout key="layout-change-reflection" maxWidth="xl">
         <Block id="change-reflection" padding="sm">
             <EditableParagraph id="para-change-reflection" blockId="change-reflection">
-                The strokes never move, because the rule never changes. Your dot does, and
+                The{" "}
+                <InlineSpotColor
+                    id="spot-change-strokes"
+                    varName="rateOfChange"
+                    {...spotColorPropsFromDefinition(getVariableInfo('rateOfChange'))}
+                >
+                    strokes
+                </InlineSpotColor>{" "}
+                never move, because the rule never changes. Your dot does, and
                 every place you put it grows a different curve out of the same strokes. One
                 equation, then, holds a whole family of answers, and the starting point
                 decides which one belongs to you.
@@ -378,7 +392,11 @@ export const equationAboutChangeBlocks: ReactElement[] = [
     <StackLayout key="layout-change-question" maxWidth="xl">
         <Block id="change-question" padding="md">
             <EditableParagraph id="para-change-question" blockId="change-question">
-                Someone pours a cup at 60 °C and forgets it on the desk. Twelve minutes
+                Someone pours a cup at{" "}
+                <InlineTrigger id="trigger-change-pour-sixty" varName="coolingSeedTemp" value={60}>
+                    60 °C
+                </InlineTrigger>{" "}
+                and forgets it on the desk. Twelve minutes
                 later the curve puts it closest to{" "}
                 <InlineFeedback
                     varName="answerFieldRead"
